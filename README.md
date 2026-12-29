@@ -10,7 +10,7 @@ A standalone English employee survey with five sections and 15 questions. Questi
 4. Set ADMIN_PASSWORD in the Vercel project environment. Use a unique password of at least 24 characters. Redeploy after adding the environment variables.
 5. Open the deployment URL to complete a survey. Visit /admin and sign in as **admin** with the password you configured. The admin page shows response counts by device type and provides the Excel workbook.
 
-The first successful response creates the private file survey/employee-feedback.xlsx. The workbook is the primary storage. Each submission occupies one row in Responses. The write is conditional on the current workbook version so concurrent submissions do not overwrite each other. Keep the Blob token, admin password and downloaded response files out of GitHub. Connect a different Blob store for preview deployments if you want test responses isolated.
+The first successful response creates the private file survey/employee-feedback-v2.xlsx. The previous period is kept separately in survey/employee-feedback.xlsx. The workbook is the primary storage. Each submission occupies one row in Responses. The write is conditional on the current workbook version so concurrent submissions do not overwrite each other. Keep the Blob token, admin password and downloaded response files out of GitHub. Connect a different Blob store for preview deployments if you want test responses isolated.
 
 ## Metadata and privacy
 
@@ -37,3 +37,7 @@ In Vercel, open Runtime Logs and check POST /api/submit. The log entry named Sur
 
 - missing-blob-auth with no request or environment OIDC token means the function received no OIDC token. Confirm the store is linked to the deployment environment and OIDC is enabled under Secure Backend Access, then redeploy. A store-issued read-write token can also be enabled in the store project's connection settings.
 - blob-http-401, blob-http-403, and blob-permission-denied mean the request credentials could not access the configured store. Check that the private store is connected to the Production environment of this project, then redeploy.
+
+## Start another response period
+
+Increment SURVEY_ROUND in src/survey-round.js and redeploy. The active workbook starts empty, browser receipts and drafts are scoped to the new round, and old open forms ask respondents to reload. Previous workbooks remain private in Blob and should be handled under your retention policy.

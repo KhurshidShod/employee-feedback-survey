@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LONG_ANSWER_LIMIT, sections } from './questions.js';
+import { SURVEY_ROUND } from './survey-round.js';
 import './styles.css';
 
-const DRAFT = 'employee-feedback-v1-draft';
-const RECEIPT = 'employee-feedback-v1-receipt';
+const DRAFT = 'employee-feedback-v' + SURVEY_ROUND + '-draft';
+const RECEIPT = 'employee-feedback-v' + SURVEY_ROUND + '-receipt';
 
 function readStorage(store, key) {
   try { return JSON.parse(window[store].getItem(key) || 'null'); }
@@ -74,7 +75,7 @@ function App() {
       const response = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requestId: requestId.current, answers, device: await browserDetails() }),
+        body: JSON.stringify({ round: SURVEY_ROUND, requestId: requestId.current, answers, device: await browserDetails() }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Your response could not be saved. Please try again.');
