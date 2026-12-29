@@ -11,7 +11,7 @@ A standalone English employee survey with five sections and 15 questions. Questi
 5. Open the deployment URL to complete a survey. Visit /admin and sign in as **admin** with the password you configured. The admin page shows response counts by device type and provides the Excel workbook.
 
 The first successful response creates the private file survey/employee-feedback.xlsx. The workbook is the primary storage. Each submission occupies one row in Responses. The write is conditional on the current workbook version so concurrent submissions do not overwrite each other. Keep the Blob token, admin password and downloaded response files out of GitHub. Connect a different Blob store for preview deployments if you want test responses isolated.
-
+asdasdasdasd
 ## Metadata and privacy
 
 - The server records the IP address reported by Vercel. A VPN, proxy, or shared connection may affect this value. The IP is not used to block other respondents.
