@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { readWorkbook, summarize, XLSX } from '../server/workbook.js';
+import { workbookStorage, summarize, XLSX } from '../server/workbook.js';
+import { blobAuth, logWorkbookFailure } from '../server/blob-connection.js';
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 const hash = value => createHash('sha256').update(value).digest();
@@ -7,7 +8,7 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 
-export async function admin(request, load = readWorkbook) {
+export async function admin(request, load = () => workbookStorage(blobAuth(request)).read()) {
   if (request.method !== 'GET') return new Response('Method not allowed.', { status: 405, headers: { ...headers, Allow: 'GET' } });
   const password = process.env.ADMIN_PASSWORD;
   if (!password || password.length < 24) return new Response('Admin access is not configured.', { status: 503, headers });
@@ -50,7 +51,7 @@ ${devices.size ? '<h2>Responses by device type</h2><ul>' + deviceRows + '</ul>' 
       },
     });
   } catch (error) {
-    console.error('Could not read survey workbook', error.name);
+    logWorkbookFailure('admin', request, error);
     return new Response('The workbook could not be loaded. Please try again.', { status: 503, headers });
   }
 }

@@ -63,7 +63,14 @@ export async function readWorkbook(load = get) {
   return { workbook: await decode(bytes), etag: stored.blob.etag, bytes };
 }
 
-export async function saveResponse(submission, storage = { read: readWorkbook, write: put }) {
+export function workbookStorage(auth = {}) {
+  return {
+    read: () => readWorkbook((key, options) => get(key, { ...options, ...auth })),
+    write: (key, contents, options) => put(key, contents, { ...options, ...auth }),
+  };
+}
+
+export async function saveResponse(submission, storage = workbookStorage()) {
   for (let attempt = 0; attempt < 7; attempt += 1) {
     const { workbook, etag } = await storage.read();
     if (!addResponse(workbook, submission)) return;
@@ -93,4 +100,3 @@ export function summarize(workbook) {
   });
   return { count: sheet.rowCount - 1, devices };
 }
-

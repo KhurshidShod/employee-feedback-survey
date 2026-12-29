@@ -1,6 +1,7 @@
 import { questions, LONG_ANSWER_LIMIT } from '../src/questions.js';
 import { readDevice } from '../server/device.js';
-import { saveResponse } from '../server/workbook.js';
+import { saveResponse, workbookStorage } from '../server/workbook.js';
+import { blobAuth, logWorkbookFailure } from '../server/blob-connection.js';
 
 const maxBody = 65536;
 const json = (body, status = 200, headers = {}) =>
@@ -35,10 +36,10 @@ export async function submit(request, save = saveResponse) {
     answers[question.id] = typeof answer === 'string' ? answer.trim() : '';
   }
   try {
-    await save({ requestId: body.requestId, answers, device: readDevice(request, body.device), submittedAt: new Date() });
+    await save({ requestId: body.requestId, answers, device: readDevice(request, body.device), submittedAt: new Date() }, workbookStorage(blobAuth(request)));
     return json({ ok: true });
   } catch (error) {
-    console.error('Could not save survey response', error.name);
+    logWorkbookFailure('submit', request, error);
     return json({ error: 'Your response could not be saved. Please try again.' }, 503);
   }
 }
