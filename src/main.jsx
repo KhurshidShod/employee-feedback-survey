@@ -92,8 +92,7 @@ function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="wordmark"><span className="brand-mark" aria-hidden="true">↗</span> Employee Feedback</div>
-        <span className="top-label">Workplace survey</span>
+        <div className="wordmark"><span className="brand-mark" aria-hidden="true">↗</span> Prime Termez Logistics</div>
       </header>
       <main className="layout">
         <aside className="outline" aria-label="Survey sections">
@@ -117,12 +116,10 @@ function App() {
         ) : step < 0 ? (
           <section className="panel intro">
             <span className="eyebrow">15 questions · 5 sections</span>
-            <h1 tabIndex={-1} ref={heading}>Employee feedback survey</h1>
+            <h1 tabIndex={-1} ref={heading}>Employee Satisfaction Survey</h1>
             <p>Share your experience with management, your role, and company policies.</p>
             <div className="privacy">
-              <h2>Before you begin</h2>
               <p>The survey administrator can see your responses, IP address, device type, and submission date and time. For phones and tablets, the available model, OS version, and browser are also saved. We don’t ask for your name or email. Please avoid naming people in your written answers.</p>
-              <p>Continuing means you have read this notice.</p>
             </div>
             <button type="button" className="primary" onClick={() => setStep(0)}>{answered ? 'Continue survey' : 'Start survey'} <span aria-hidden="true">→</span></button>
           </section>
@@ -175,4 +172,3 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
-

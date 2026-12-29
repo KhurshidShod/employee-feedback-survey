@@ -10,7 +10,6 @@ button:disabled{opacity:.65;cursor:wait}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid #d5e1e0}
 .wordmark{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:-.02em}
 .brand-mark,.done-mark{background:#104d45;color:white;border-radius:9px;display:grid;place-items:center;width:34px;height:34px;font-size:22px;font-weight:600}
-.top-label{font-size:13px;color:var(--muted)}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;margin-top:35px;align-items:start}
 .outline{padding:22px 0;position:sticky;top:12px}
 .small-title,.eyebrow,.section-meta{font-size:13px;font-weight:700;color:#456967}
@@ -25,8 +24,7 @@ button:disabled{opacity:.65;cursor:wait}
 h1{margin:10px 0;color:var(--ink);font-size:clamp(29px,4.3vw,49px);letter-spacing:-.055em;line-height:1.08}
 .intro>p{max-width:52ch;margin:14px 0 25px;color:var(--muted)}
 .privacy{background:#f1f7f6;border-left:3px solid #438f80;border-radius:0 10px 10px 0;padding:15px 17px;margin-bottom:26px;color:#294a46}
-.privacy h2{margin:0;font-size:15px}
-.privacy p{margin:5px 0 0;font-size:14px}
+.privacy p{margin:0;font-size:14px}
 .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:9px;padding:11px 17px;font-weight:700;min-height:45px}
 .primary{background:#105c51;border:1px solid #105c51;color:white}
 .primary:hover{background:#0c4a41}
@@ -53,5 +51,5 @@ textarea{display:block;resize:vertical;width:100%;padding:11px;border:1px solid 
 .form-actions{display:flex;justify-content:space-between;gap:12px;padding:17px clamp(19px,4vw,37px);border-top:1px solid var(--line)}
 .error{margin:0 24px 16px;color:#842e28}
 .done-mark{margin-bottom:20px}
-@media(max-width:760px){.shell{padding:0 16px 28px}.layout{grid-template-columns:1fr;margin-top:22px}.outline{display:none}.topbar{padding:15px 0}.top-label{display:none}.panel{border-radius:14px}}
+@media(max-width:760px){.shell{padding:0 16px 28px}.layout{grid-template-columns:1fr;margin-top:22px}.outline{display:none}.topbar{padding:15px 0}.panel{border-radius:14px}}
 @media(max-width:430px){.options{grid-template-columns:1fr}}

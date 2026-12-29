@@ -1,6 +1,7 @@
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 import ExcelJS from 'exceljs';
 import { questions } from '../src/questions.js';
+import { deviceModelName } from './device.js';
 
 export const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const path = 'survey/employee-feedback.xlsx';
@@ -60,7 +61,17 @@ export async function readWorkbook(load = get) {
   if (!stored) return { workbook: createWorkbook(), etag: null, bytes: null };
   if (stored.statusCode !== 200 || !stored.stream || !stored.blob.etag) throw new Error('Workbook read failed');
   const bytes = await new Response(stored.stream).arrayBuffer();
-  return { workbook: await decode(bytes), etag: stored.blob.etag, bytes };
+  const workbook = await decode(bytes);
+  let modelLabelsChanged = false;
+  workbook.getWorksheet('Responses').getColumn(3).eachCell((cell, row) => {
+    if (row === 1 || typeof cell.value !== 'string') return;
+    const name = deviceModelName(cell.value);
+    if (name !== cell.value) {
+      cell.value = name;
+      modelLabelsChanged = true;
+    }
+  });
+  return { workbook, etag: stored.blob.etag, bytes: modelLabelsChanged ? null : bytes };
 }
 
 export function workbookStorage(auth = {}) {

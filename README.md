@@ -6,12 +6,12 @@ A standalone English employee survey with five sections and 15 questions. Questi
 
 1. Extract the ZIP and upload the contents of this folder to a new GitHub repository. The root should contain package.json, vercel.json, api, src, and server.
 2. Import the repository into Vercel and select the Vite framework preset. The build command is npm run build and the output directory is dist. The project targets Node.js 24.
-3. In Storage, create a **private Vercel Blob** store and connect it to this project with a read-write token. Set BLOB_READ_WRITE_TOKEN in the server environment if the connection does not add it automatically.
+3. In Storage, create a **private Vercel Blob** store and connect it to this project for Production. The Vercel runtime uses BLOB_STORE_ID and its request OIDC token. If OIDC is disabled, enable it or add a read-write token from this store connection as BLOB_READ_WRITE_TOKEN.
 4. Set ADMIN_PASSWORD in the Vercel project environment. Use a unique password of at least 24 characters. Redeploy after adding the environment variables.
 5. Open the deployment URL to complete a survey. Visit /admin and sign in as **admin** with the password you configured. The admin page shows response counts by device type and provides the Excel workbook.
 
 The first successful response creates the private file survey/employee-feedback.xlsx. The workbook is the primary storage. Each submission occupies one row in Responses. The write is conditional on the current workbook version so concurrent submissions do not overwrite each other. Keep the Blob token, admin password and downloaded response files out of GitHub. Connect a different Blob store for preview deployments if you want test responses isolated.
-asdasdasdasd
+
 ## Metadata and privacy
 
 - The server records the IP address reported by Vercel. A VPN, proxy, or shared connection may affect this value. The IP is not used to block other respondents.
@@ -30,3 +30,10 @@ Run npm ci, then npm run build to verify the public frontend. npm run dev starts
 - [Conditional writes and workbook concurrency](https://vercel.com/docs/vercel-blob#conditional-writes)
 - [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js)
 
+
+## Troubleshooting
+
+In Vercel, open Runtime Logs and check POST /api/submit. The log entry named Survey workbook operation failed shows the reason and which authentication inputs are available without showing secret values.
+
+- missing-blob-auth with no request or environment OIDC token means the function received no OIDC token. Confirm the store is linked to the deployment environment and OIDC is enabled under Secure Backend Access, then redeploy. A store-issued read-write token can also be enabled in the store project's connection settings.
+- blob-http-401, blob-http-403, and blob-permission-denied mean the request credentials could not access the configured store. Check that the private store is connected to the Production environment of this project, then redeploy.
