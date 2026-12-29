@@ -48,7 +48,7 @@ const answeredCount = () =>
 root.innerHTML = `
   <div class="shell">
     <header class="topbar">
-      <div class="wordmark"><span class="brand-mark" aria-hidden="true">↗</span> Prime Termez Logistics</div>
+      <div class="wordmark"><span class="brand-mark" aria-hidden="true">↗</span> Sultan Trans</div>
     </header>
     <main class="layout">
       <aside class="outline" aria-label="Survey sections">
@@ -149,6 +149,7 @@ function showError(message) {
 }
 
 async function browserDetails() {
+  if (/\biPhone\b/i.test(navigator.userAgent)) return {};
   const client = navigator.userAgentData;
   if (!client?.getHighEntropyValues) return {};
   return Promise.race([

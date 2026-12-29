@@ -1,52 +1,52 @@
-:root{font-family:"Instrument Sans",system-ui,sans-serif;color:#142c2d;background:#edf3f3;font-synthesis:none;line-height:1.5;--ink:#142c2d;--muted:#4d6263;--line:#dbe6e5;--accent:#126e61}
+:root{font-family:"Instrument Sans",system-ui,sans-serif;color:#132b3b;background:#fff;font-synthesis:none;line-height:1.5;--ink:#132b3b;--muted:#445f71;--line:#d9e8f1;--accent:#368ABE}
 *{box-sizing:border-box}
 body{margin:0}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.65;cursor:wait}
-:focus-visible{outline:3px solid #148476;outline-offset:3px}
+:focus-visible{outline:3px solid #368ABE;outline-offset:3px}
 [tabindex="-1"]:focus{outline:none}
 .shell{max-width:1220px;margin:auto;padding:0 34px 56px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid #d5e1e0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid #d4e5f0}
 .wordmark{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:-.02em}
-.brand-mark,.done-mark{background:#104d45;color:white;border-radius:9px;display:grid;place-items:center;width:34px;height:34px;font-size:22px;font-weight:600}
+.brand-mark,.done-mark{background:#368ABE;color:#061b2b;border-radius:9px;display:grid;place-items:center;width:34px;height:34px;font-size:22px;font-weight:600}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;margin-top:35px;align-items:start}
 .outline{padding:22px 0;position:sticky;top:12px}
-.small-title,.eyebrow,.section-meta{font-size:13px;font-weight:700;color:#456967}
+.small-title,.eyebrow,.section-meta{font-size:13px;font-weight:700;color:#365a70}
 .small-title{margin:0 0 12px;padding-left:12px}
 .outline ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
 .outline li{display:flex;gap:10px;align-items:center;padding:9px 10px;color:var(--muted);font-size:14px;border:1px solid transparent;border-radius:9px}
-.outline li.current{background:#e0eeeb;border-color:#c7ddd8;color:#114d45;font-weight:700}
-.step-dot{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;font-size:12px;border:1px solid #c5d7d5}
-.current .step-dot,.complete .step-dot{background:#126e61;color:white;border-color:#126e61}
-.panel{background:white;border:1px solid #d6e2e0;border-radius:20px;box-shadow:0 8px 30px #1a403a0c;overflow:hidden}
+.outline li.current{background:#e5f3fb;border-color:#c4ddeb;color:#184967;font-weight:700}
+.step-dot{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;font-size:12px;border:1px solid #c5d9e6}
+.current .step-dot,.complete .step-dot{background:#23668f;color:white;border-color:#23668f}
+.panel{background:white;border:1px solid #d5e5ee;border-radius:20px;box-shadow:0 8px 30px #183f590d;overflow:hidden}
 .intro{padding:clamp(26px,5vw,64px)}
 h1{margin:10px 0;color:var(--ink);font-size:clamp(29px,4.3vw,49px);letter-spacing:-.055em;line-height:1.08}
 .intro>p{max-width:52ch;margin:14px 0 25px;color:var(--muted)}
-.privacy{background:#f1f7f6;border-left:3px solid #438f80;border-radius:0 10px 10px 0;padding:15px 17px;margin-bottom:26px;color:#294a46}
+.privacy{background:#f3f9fc;border-left:3px solid #368ABE;border-radius:0 10px 10px 0;padding:15px 17px;margin-bottom:26px;color:#274f67}
 .privacy p{margin:0;font-size:14px}
 .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:9px;padding:11px 17px;font-weight:700;min-height:45px}
-.primary{background:#105c51;border:1px solid #105c51;color:white}
-.primary:hover{background:#0c4a41}
-.secondary{border:1px solid #cddedb;background:white;color:var(--ink)}
-.secondary:hover{background:#f0f7f5}
-.section-header{padding:clamp(21px,4vw,37px);background:#f6faf9;border-bottom:1px solid var(--line)}
+.primary{background:#368ABE;border:1px solid #368ABE;color:#061b2b}
+.primary:hover{background:#4d9dcc}
+.secondary{border:1px solid #cbdfea;background:white;color:var(--ink)}
+.secondary:hover{background:#eff7fc}
+.section-header{padding:clamp(21px,4vw,37px);background:#f6fbfe;border-bottom:1px solid var(--line)}
 .section-header h1{margin:18px 0 0;font-size:clamp(25px,4vw,39px)}
 .section-meta,.answer-meta{display:flex;justify-content:space-between;gap:12px}
-progress{width:100%;height:7px;border:0;border-radius:10px;overflow:hidden;display:block;margin-top:9px;background:#dbe7e5;accent-color:var(--accent)}
-progress::-webkit-progress-bar{background:#dbe7e5}
+progress{width:100%;height:7px;border:0;border-radius:10px;overflow:hidden;display:block;margin-top:9px;background:#dbebf4;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:#dbebf4}
 progress::-webkit-progress-value{background:var(--accent)}
 progress::-moz-progress-bar{background:var(--accent)}
 .questions{padding:0 clamp(19px,4vw,37px)}
 fieldset{min-width:0;border:0;border-bottom:1px solid var(--line);padding:0 0 22px;margin:24px 0 0}
 fieldset:last-child{border:0}
 legend{font-size:17px;font-weight:700;padding:0;margin-bottom:11px}
-.question-number{color:#126e61;margin-right:3px}
+.question-number{color:#23668f;margin-right:3px}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .option{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:9px;min-height:42px;padding:8px 12px;cursor:pointer;font-size:14px}
-.option:hover,.option:has(:checked){background:#edf7f4;border-color:#68a99b}
+.option:hover,.option:has(:checked){background:#edf7fd;border-color:#368ABE}
 .option input{margin:0;width:17px;height:17px;accent-color:var(--accent);flex:none}
-textarea{display:block;resize:vertical;width:100%;padding:11px;border:1px solid #cddedb;border-radius:9px;color:var(--ink);background:#fbfdfc}
+textarea{display:block;resize:vertical;width:100%;padding:11px;border:1px solid #cbdfea;border-radius:9px;color:var(--ink);background:#fbfdff}
 .answer-meta{color:var(--muted);font-size:12px;margin-top:5px}
 .form-actions{display:flex;justify-content:space-between;gap:12px;padding:17px clamp(19px,4vw,37px);border-top:1px solid var(--line)}
 .error{margin:0 24px 16px;color:#842e28}
