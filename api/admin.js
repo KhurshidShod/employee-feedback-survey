@@ -1,0 +1,58 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { readWorkbook, summarize, XLSX } from '../server/workbook.js';
+
+const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+const hash = value => createHash('sha256').update(value).digest();
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+export async function admin(request, load = readWorkbook) {
+  if (request.method !== 'GET') return new Response('Method not allowed.', { status: 405, headers: { ...headers, Allow: 'GET' } });
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password || password.length < 24) return new Response('Admin access is not configured.', { status: 503, headers });
+  const authorization = request.headers.get('authorization') || '';
+  const supplied = /^Basic /i.test(authorization) ? Buffer.from(authorization.slice(6), 'base64').toString('utf8') : '';
+  if (!timingSafeEqual(hash(supplied), hash('admin:' + password))) {
+    return new Response('Administrator sign-in required.', {
+      status: 401, headers: { ...headers, 'WWW-Authenticate': 'Basic realm="Employee Feedback", charset="UTF-8"' },
+    });
+  }
+
+  try {
+    const { workbook, bytes } = await load();
+    if (new URL(request.url).searchParams.get('download') === '1') {
+      return new Response(bytes || Buffer.from(await workbook.xlsx.writeBuffer()), {
+        headers: { ...headers, 'Content-Type': XLSX, 'Content-Disposition': 'attachment; filename="employee-feedback.xlsx"' },
+      });
+    }
+    const { count, devices } = summarize(workbook);
+    const deviceRows = [...devices].map(([device, total]) =>
+      '<li><span>' + escapeHtml(device) + '</span><strong>' + total + '</strong></li>').join('');
+    return new Response(`<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Survey administration</title>
+<style>
+body{background:#edf3f3;color:#142c2d;margin:0;padding:28px;font:16px/1.45 system-ui,sans-serif}
+main{background:white;border:1px solid #d6e2e0;border-radius:18px;max-width:660px;margin:35px auto;padding:clamp(18px,5vw,42px)}
+p{color:#4d6263}h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:-.04em}
+.metric{border:1px solid #d6e2e0;border-radius:10px;padding:14px;display:flex;justify-content:space-between;gap:10px}
+a{display:inline-block;background:#105c51;color:white;text-decoration:none;border-radius:8px;padding:11px 15px;font-weight:700;margin-top:18px}
+ul{padding:0;list-style:none}li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #d6e2e0}h2{font-size:16px}
+</style></head>
+<body><main><h1>Survey administration</h1><p>Employee feedback responses</p>
+<div class="metric"><span>Total submissions</span><strong>${count}</strong></div>
+${devices.size ? '<h2>Responses by device type</h2><ul>' + deviceRows + '</ul>' : '<p>No responses have been recorded yet.</p>'}
+<a href="?download=1">Download Excel workbook</a></main></body></html>`, {
+      headers: {
+        ...headers, 'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      },
+    });
+  } catch (error) {
+    console.error('Could not read survey workbook', error.name);
+    return new Response('The workbook could not be loaded. Please try again.', { status: 503, headers });
+  }
+}
+
+export default { fetch: request => admin(request) };
