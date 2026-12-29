@@ -15,12 +15,9 @@
     "@vercel/blob": "^2.3.0",
     "@vercel/functions": "^3.0.0",
     "exceljs": "^4.4.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
     "ua-parser-js": "^1.0.41"
   },
   "devDependencies": {
     "vite": "^7.3.0"
   }
 }
-
