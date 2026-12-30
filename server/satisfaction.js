@@ -1,59 +1,72 @@
 import { sections } from '../src/questions.js';
 
-export const satisfactionScopes = [
-  { id: 'all', label: 'All 12 questions' },
-  { id: 'manager', label: 'Manager' },
-  { id: 'assistant', label: 'Manager’s assistant' },
-  { id: 'job', label: 'Salary & job' },
-  { id: 'policies', label: 'Rules & policies' },
-];
-const levels = [
-  { label: 'Favorable', color: '#368ABE' },
-  { label: 'Mixed or neutral', color: '#a4b5c1' },
-  { label: 'Unfavorable', color: '#a64150' },
-];
-const standardScale = [0, 0, 1, 2, 2];
-const optOutScale = [0, 0, 1, 2, null];
+const positiveToNegative = ['#1b7f4c', '#77aa40', '#e8b545', '#e27840', '#bf3e46'];
+const optOutOptions = new Set(['Prefer not to answer', "I don't have enough information"]);
+const unscored = '#a6b7c3';
 
-export function summarizeSatisfaction(workbook, requestedScope) {
-  const scopeIndex = Math.max(0, satisfactionScopes.findIndex(scope => scope.id === requestedScope));
-  const groups = scopeIndex === 0 ? sections.slice(0, 4) : [sections[scopeIndex - 1]];
-  const questions = groups.flatMap(group => group.questions).filter(question => question.options);
+function questionOptions(question) {
+  if (!question.options) {
+    return [
+      { label: 'Skipped', color: unscored },
+      { label: 'Written response', color: '#1b7f4c' },
+    ];
+  }
+
+  const rated = question.options.filter(option => !optOutOptions.has(option));
+  const colors = rated.length === 4
+    ? [positiveToNegative[0], positiveToNegative[1], positiveToNegative[2], positiveToNegative[4]]
+    : positiveToNegative;
+  return [
+    ...rated.map((label, index) => ({ label, color: colors[index] })).reverse(),
+    ...question.options.filter(option => optOutOptions.has(option)).map(label => ({ label, color: unscored })),
+  ];
+}
+
+export function summarizeQuestions(workbook) {
   const sheet = workbook.getWorksheet('Responses');
-  const columnsByQuestion = new Map();
+  const columnsById = new Map();
   sheet.getRow(1).eachCell((cell, column) => {
-    const question = /^\s*(\d+)\./.exec(cell.text);
-    if (question) columnsByQuestion.set(Number(question[1]), column);
+    const match = /^\s*(\d+)\./.exec(cell.text);
+    if (match) columnsById.set(Number(match[1]), column);
   });
 
-  const columns = questions.flatMap(question => {
-    const column = columnsByQuestion.get(question.id);
-    if (!column) return [];
-    const scale = question.id === 7 || question.id === 11 ? optOutScale : standardScale;
-    return [{
-      column,
-      options: new Map(question.options.map((answer, index) => [answer.toLowerCase(), scale[index]])),
-    }];
-  });
-  const counts = levels.map(() => 0);
-  let respondents = 0;
-  sheet.eachRow((row, number) => {
-    if (number === 1) return;
-    let scored = false;
-    for (const {column, options} of columns) {
-      const level = options.get(row.getCell(column).text.trim().toLowerCase());
-      if (level == null) continue;
-      counts[level] += 1;
-      scored = true;
+  const groups = sections.map(section => ({
+    title: section.title,
+    questions: section.questions.map(question => {
+      const options = questionOptions(question).map(option => ({ ...option, count: 0 }));
+      return {
+        id: question.id,
+        text: question.text,
+        written: !question.options,
+        column: columnsById.get(question.id),
+        options,
+        countsByLabel: new Map(options.map(option => [option.label.toLowerCase(), option])),
+        total: 0,
+      };
+    }),
+  }));
+  const questions = groups.flatMap(group => group.questions);
+
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    for (const question of questions) {
+      if (!question.column) continue;
+      const answer = row.getCell(question.column).text.trim();
+      const label = question.written ? (answer ? 'Written response' : 'Skipped') : answer || 'No answer';
+      const key = label.toLowerCase();
+      let option = question.countsByLabel.get(key);
+      if (!option) {
+        option = { label, color: unscored, count: 0 };
+        question.options.push(option);
+        question.countsByLabel.set(key, option);
+      }
+      option.count += 1;
+      question.total += 1;
     }
-    if (scored) respondents += 1;
   });
 
-  return {
-    scope: satisfactionScopes[scopeIndex],
-    questionCount: questions.length,
-    respondents,
-    total: counts.reduce((sum, count) => sum + count, 0),
-    levels: levels.map((level, index) => ({ ...level, count: counts[index] })),
-  };
+  return groups.map(group => ({
+    title: group.title,
+    questions: group.questions.map(({ id, text, written, total, options }) => ({ id, text, written, total, options })),
+  }));
 }
